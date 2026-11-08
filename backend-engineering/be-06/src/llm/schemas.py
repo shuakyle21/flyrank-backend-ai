@@ -32,4 +32,4 @@ class Classification(BaseModel):
     status: Status | None
     company: str | None
     job_title: str | None
-    max_stage: int = Field(ge=1, le=4)
+    max_stage: int = Field(ge=1, le=5)

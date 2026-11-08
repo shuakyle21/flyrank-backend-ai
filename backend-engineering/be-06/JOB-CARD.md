@@ -52,6 +52,23 @@ Return exactly one JSON object:
 4. Interview invited, scheduled, or completed
 5. Offer
 
+`max_stage` is never outside 1–5. It follows `status`:
+
+| status | max_stage |
+|---|---|
+| applied | 1 |
+| viewed by employer, in review, talent pool | 2 |
+| assessment | 3 |
+| interview scheduled | 4 |
+| offer | 5 |
+| rejected | the furthest stage the application reached before the rejection |
+| null | 1 |
+
+Two consequences worth being explicit about, because they are what makes `max_stage` useful:
+
+- A rejection after an interview is `{"status": "rejected", "max_stage": 4}`, not 1. The stage is the high-water mark, not the current status.
+- A rejection at application time (`applied` then bounced) is `{"status": "rejected", "max_stage": 1}`.
+
 ## Rules
 
 It must never:
@@ -66,9 +83,9 @@ It must never:
 
 When unsure it should:
 
-- use `status: null` if the email is not about an application the user sent
+- use `status: null` and `max_stage: 1` if the email is not about an application the user sent
 - use `company: null` if the company is not named
 - use `job_title: null` if the role is not named
 - keep values from `known_from_rules` unchanged when present
-- choose `rejected` when a rejection mentions another stage
+- choose `rejected` when a rejection mentions another stage, and still set `max_stage` to the furthest stage reached
 ```

@@ -1,5 +1,4 @@
 import os
-from os import reload_environ
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,7 +27,6 @@ class Settings(BaseModel):
         return _truthy(v) if isinstance(v, str) else v
 
 def _read_settings() -> Settings:
-
     try:
         return Settings(
         llm_base_url=AnyHttpUrl(os.environ["LLM_BASE_URL"]),
@@ -41,7 +39,8 @@ def _read_settings() -> Settings:
             "Missing or invalid LLM config .env — see .env.example"
         ) from exc
 
-def get_settings() -> Settings:
-    return _read_settings()
+def get_settings():
+    cfg = _read_settings()
+    return cfg
 
 

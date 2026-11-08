@@ -1,11 +1,10 @@
-from http.client import responses
 
 from openai import OpenAI
 from openai.types.shared_params import ResponseFormatJSONObject
 from openai.types.chat import ChatCompletionUserMessageParam
 
-from src.llm.config import get_settings
-cfg = get_settings()
+from src.llm.config import Settings
+cfg = Settings
 
 client = OpenAI(
     base_url=str(cfg.llm_base_url),
