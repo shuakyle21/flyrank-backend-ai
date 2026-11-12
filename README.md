@@ -1,71 +1,217 @@
 # FlyRank AI — Backend AI Engineering Internship
 
-Hands-on tasks from my Backend AI Engineering internship at FlyRank — FastAPI, SQLite, Postgres, Docker, Supabase Auth, and ethical scraping, one task per folder.
+Hands-on backend engineering tasks from my Backend AI Engineering internship at FlyRank — covering FastAPI, SQLite, PostgreSQL, Docker Compose, Supabase Auth, ethical web scraping pipelines, and LLM-powered classification APIs.
 
-> This repository contains only my personal learning work. It does not contain FlyRank proprietary systems, credentials, or client code. Consolidated from standalone repos via clean copy (no history).
+> This repository contains personal learning and assignment projects. It does not contain FlyRank proprietary systems, credentials, or private client code. Consolidated from standalone assignment repositories.
+
+---
 
 ## Portfolio at a Glance
 
-| Project | Focus | Core Technologies | Evidence |
-| --- | --- | --- | --- |
-| [BE-01 — First CRUD API](backend-engineering/be-01) | HTTP and API fundamentals | Python, FastAPI, Uvicorn | In-memory CRUD, 7 endpoints, Swagger UI |
-| [BE-02 — Database-Backed CRUD](backend-engineering/be-02) | Persistence and SQL | FastAPI, SQLite, DB Browser | Full CRUD, restart persistence, database view |
-| [BE-03 — Auth: Login and Protect](backend-engineering/be-03) | Authentication and route security | Supabase Auth, JWT, HTTPBearer | Signup/login/logout, protected routes, token-invalidation notes |
-| [BE-04 — Containerized Stack](backend-engineering/be-04) | Architecture and infrastructure | PostgreSQL, Docker Compose, psycopg2 | App + DB containers, healthcheck, named volume, `.env` setup |
-| [BE-05 — The Polite Scraper](backend-engineering/be-05) | Ethical data collection | Python, Pydantic, requests, pytest | Cache-aware pipeline, Pydantic validation, mocked tests |
+| Project | Focus | Stack / Technologies | Key Features & Evidence |
+| :--- | :--- | :--- | :--- |
+| **[BE-01 — First CRUD API](backend-engineering/be-01)** | HTTP & REST Fundamentals | Python, FastAPI, Uvicorn | In-memory CRUD, 7 endpoints, interactive Swagger UI |
+| **[BE-02 — Database-Backed CRUD](backend-engineering/be-02)** | Persistence & SQL | FastAPI, SQLite, DB Browser | Full CRUD persistence across restarts, parameterized SQL queries |
+| **[BE-03 — Auth: Login and Protect](backend-engineering/be-03)** | Authentication & Security | FastAPI, Supabase Auth, JWT, HTTPBearer | Signup, login, logout, protected route decorator, token handling |
+| **[BE-04 — Containerized Stack](backend-engineering/be-04)** | Architecture & Infrastructure | PostgreSQL 16, Docker Compose, psycopg2 | Multi-container setup (app + DB), healthchecks, named volumes, `.env` config |
+| **[BE-05 — The Polite Scraper](backend-engineering/be-05)** | Ethical Data Collection Pipeline | Python, `uv`, Pydantic, Requests, Pytest | Cache-aware crawler, rate-limiting, error quarantine, mocked test suite |
+| **[BE-06 — Job Email Classifier](backend-engineering/be-06)** | LLM Integration & Structured Extraction | FastAPI, OpenAI SDK, Pydantic, `uv` | Job application stage classifier (`POST /classify`), stub mode, schema validation |
 
-Sources: [Week2_Assignment_CRUDApi](https://github.com/shuakyle21/Week2_Assignment_CRUDApi) → BE-01 · [Week3_Assignment_TasksDB](https://github.com/shuakyle21/Week3_Assignment_TasksDB) @ SQLite stage → BE-02 · [Week4_Auth_and_Login](https://github.com/shuakyle21/Week4_Auth_and_Login) → BE-03 · [Week3_Assignment_TasksDB](https://github.com/shuakyle21/Week3_Assignment_TasksDB) @ HEAD → BE-04 · [the-polite-scraper](https://github.com/shuakyle21/the-polite-scraper) → BE-05.
+---
 
 ## Engineering Progression
 
+```text
+BE-01 (In-Memory CRUD)
+  └── BE-02 (SQLite Persistence)
+        └── BE-03 (Supabase JWT Auth)
+              └── BE-04 (PostgreSQL + Docker Compose)
+                    └── BE-05 (Ethical Web Scraping Pipeline)
+                          └── BE-06 (LLM API Behind FastAPI)
 ```
-BE-01 (in-memory CRUD) --> BE-02 (SQLite) --> BE-03 (Supabase JWT auth) --> BE-04 (Postgres + Docker) --> BE-05 (scraping pipeline)
-```
 
-Each project adds one production-oriented backend concern while keeping API contracts explicit and testable.
+Each project introduces a distinct production-oriented backend concern while keeping interface contracts explicit, validated, and testable.
 
-## Skills Demonstrated
+---
 
-| Area | Practices |
-| --- | --- |
-| API development | REST-style routes, JSON contracts, validation, HTTP status codes, Swagger UI |
-| Data | Parameterized SQL, schema init + seed, SQLite, PostgreSQL, persistence |
-| Security | Env-based secrets, Supabase Auth, Bearer-token protection, JWT expiry awareness |
-| Architecture | Route/service separation, cache-aware pipeline, stage-based evolution |
-| Quality | Mocked pytest suite (BE-05), clean-clone setup, per-project READMEs |
-| Operations | Dockerfile, Compose orchestration, healthchecks, `.env.example` templates, volumes |
+## Tech Stack & Requirements
 
-## Repository Map
+- **Languages:** Python (>= 3.10; BE-06 configured with Python >= 3.14 / 3.10+ compatible)
+- **Frameworks & Web:** FastAPI, Uvicorn, Starlette
+- **Data Validation & Settings:** Pydantic v2, `pydantic-settings`
+- **Database & Persistence:** SQLite, PostgreSQL 16, `psycopg2-binary`
+- **Authentication & Security:** Supabase Auth (GoTrue), JWT Bearer tokens
+- **Data Scraping & Ingestion:** `requests`, `beautifulsoup4`
+- **AI & LLM:** OpenAI Python SDK, prompt versioning
+- **Infrastructure & Containerization:** Docker, Docker Compose
+- **Package Managers & Tooling:** `uv` (modern projects: BE-05, BE-06), `pip` / `requirements.txt` (BE-01 – BE-04), `pytest`, `httpx`
 
-```
-flyrank-backend-ai/
+---
+
+## Project Structure
+
+```text
+flyrank-be-06/
 ├── backend-engineering/
-│   ├── be-01/    First FastAPI task CRUD (in-memory)
-│   ├── be-02/    SQLite-backed task CRUD API
-│   ├── be-03/    Supabase authentication and protected routes
-│   ├── be-04/    PostgreSQL service orchestrated with Docker Compose
-│   └── be-05/    Polite book-catalogue scraper (src/ + tests/)
-├── assets/       Screenshots consolidated from source repos
-├── devlog.md     Weekly progress log
+│   ├── be-01/                  # In-memory Task CRUD API (FastAPI)
+│   │   ├── main.py
+│   │   ├── requirements.txt
+│   │   └── README.md
+│   ├── be-02/                  # SQLite-backed CRUD API
+│   │   ├── main.py
+│   │   ├── db.py
+│   │   ├── requirements.txt
+│   │   └── README.md
+│   ├── be-03/                  # Supabase Authentication & Protected Routes
+│   │   ├── app.py
+│   │   ├── docs/               # Architecture diagrams and flows
+│   │   ├── requirements.txt
+│   │   └── README.md
+│   ├── be-04/                  # Dockerized FastAPI + PostgreSQL Stack
+│   │   ├── main.py
+│   │   ├── db.py
+│   │   ├── Dockerfile
+│   │   ├── docker-compose.yml
+│   │   ├── requirements.txt
+│   │   └── README.md
+│   ├── be-05/                  # The Polite Scraper (Data extraction pipeline)
+│   │   ├── src/polite_scraper/ # CLI, fetch, discover, extract, pipeline
+│   │   ├── tests/              # Fully-mocked pytest test suite
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   └── be-06/                  # LLM-Powered Job Email Classifier
+│       ├── main.py             # FastAPI entrypoint (/classify)
+│       ├── src/llm/            # Client, config, schemas, prompt versions
+│       ├── prompts/            # Prompt templates (e.g., job-email-v1.md)
+│       ├── test_classify.py    # Unit and mock tests
+│       ├── test_main.http      # HTTP client test requests
+│       ├── pyproject.toml
+│       └── README.md
+├── assets/                     # Consolidated screenshots & diagrams
+├── devlog.md                   # Chronological internship log & notes
+├── LICENSE                     # MIT License
+└── README.md                   # Repository documentation (this file)
 ```
 
-Every project is self-contained and has its own README with setup instructions and API reference.
+---
 
-## Running a Project
+## Environment Variables
 
-Open the README inside the project you want to run:
+Every module requiring external credentials or environment configuration isolates secrets via `.env` files (git-ignored) with provided `.env.example` templates.
 
-- BE-01 / BE-02: `pip install -r requirements.txt` then `uvicorn main:app --reload`
-- BE-03: copy `.env.example` → `.env` (Supabase keys), then `uvicorn app:app --reload`
-- BE-04: copy `.env.example` → `.env`, then `docker compose up`
-- BE-05: `uv sync` then `uv run polite-scraper --pages 3`; tests with `uv run pytest`
+| Project | Variable | Default / Example | Purpose |
+| :--- | :--- | :--- | :--- |
+| **BE-03** | `SUPABASE_URL` | `https://xyzcompany.supabase.co` | Supabase project endpoint |
+| | `SUPABASE_KEY` / `SUPABASE_ANON_KEY` | `eyJhbGci...` | Supabase anonymous / public API key |
+| **BE-04** | `POSTGRES_USER` | `postgres` | PostgreSQL database user |
+| | `POSTGRES_PASSWORD` | `postgres` | PostgreSQL database password |
+| | `POSTGRES_DB` | `tasks_db` | PostgreSQL target database name |
+| | `POSTGRES_HOST` | `db` (Docker) / `localhost` | Hostname for database container/instance |
+| | `POSTGRES_PORT` | `5432` | Database port |
+| **BE-06** | `LLM_BASE_URL` | `https://api.openai.com/v1` | LLM provider API base URL |
+| | `LLM_API_KEY` | `sk-...` | LLM provider API key |
+| | `LLM_MODEL` | `gpt-4o-mini` | Target model name |
+| | `LLM_STUB` | `1` | `1` enables fixed stub response without model calls; `0` calls live LLM |
 
-## Related Repositories
+---
 
-- [the-polite-scraper](https://github.com/shuakyle21/the-polite-scraper) — standalone upstream of BE-05
-- [Week3_Assignment_TasksDB](https://github.com/shuakyle21/Week3_Assignment_TasksDB) — full evolution history (SQLite → Postgres)
+## Setup & Run Instructions
 
-## Author
+Each subproject is self-contained. Navigate to the desired directory under `backend-engineering/` before executing commands:
 
-**Joshua Klyne Pudadera**
-Backend AI Intern @ FlyRank AI · [Portfolio](https://shua-kyle.me) · [LinkedIn](https://www.linkedin.com/in/joshua-klyne-pudadera-b76b73368/)
+### BE-01: First CRUD API
+```bash
+cd backend-engineering/be-01
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+Interactive docs available at: `http://127.0.0.1:8000/docs`
+
+### BE-02: SQLite-Backed CRUD
+```bash
+cd backend-engineering/be-02
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+
+### BE-03: Supabase Authentication
+```bash
+cd backend-engineering/be-03
+cp .env.example .env   # Configure SUPABASE_URL and SUPABASE_KEY
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8000
+```
+
+### BE-04: Containerized Stack (Postgres + Docker Compose)
+```bash
+cd backend-engineering/be-04
+cp .env.example .env
+docker compose up --build
+```
+API runs on `http://127.0.0.1:8000` with PostgreSQL persisted to a named Docker volume.
+
+### BE-05: The Polite Scraper
+```bash
+cd backend-engineering/be-05
+uv sync
+uv run polite-scraper --pages 3 --delay 0.5
+```
+*CLI Flags:*
+- `--pages <int>`: Number of catalogue pages to crawl (default: `3`)
+- `--delay <float>`: Polite delay between real HTTP requests in seconds (default: `0.5`)
+- `--no-cache`: Bypass local HTML cache (`data/cache`)
+- `--output-dir <path>`: Output directory for `books.json`, `errors.json`, `run-report.json`
+
+### BE-06: Job Application Email Classifier
+```bash
+cd backend-engineering/be-06
+cp .env.example .env   # Populate LLM_BASE_URL, LLM_API_KEY, LLM_MODEL, LLM_STUB
+uv sync
+
+# Run in stub mode (no model credits required):
+LLM_STUB=1 uv run uvicorn main:app --port 8000 --reload
+```
+Test with `curl`:
+```bash
+curl -X POST http://127.0.0.1:8000/classify \
+  -H "Content-Type: application/json" \
+  -d '{"subject":"Interview Invitation","from_address":"recruiting@acme.dev","raw_text":"We would like to invite you to an interview."}'
+```
+
+---
+
+## Testing & Quality
+
+Automated testing suites and HTTP request files are provided for verification:
+
+- **BE-05 Scraper Test Suite:** Fully mocked HTTP responses and edge-case validation.
+  ```bash
+  cd backend-engineering/be-05
+  uv run pytest
+  ```
+- **BE-06 LLM Classifier Tests:** Unit tests covering stub mode, model response validation, and provider failure handling.
+  ```bash
+  cd backend-engineering/be-06
+  uv run pytest test_classify.py
+  ```
+- **HTTP Client Specs:** Manual endpoint testing using JetBrains / VS Code REST Client via `backend-engineering/be-06/test_main.http`.
+
+---
+
+## Track Status & TODOs
+
+- [x] **BE-01:** In-memory FastAPI task CRUD with Swagger UI.
+- [x] **BE-02:** Persistent SQLite database layer with parameterized SQL.
+- [x] **BE-03:** Supabase user authentication, login/logout, and JWT token protection.
+- [x] **BE-04:** Dockerized multi-container deployment with PostgreSQL and healthchecks.
+- [x] **BE-05:** Fault-tolerant, cache-aware ethical scraping pipeline with Pydantic validation.
+- [x] **BE-06 Stage 1:** FastAPI LLM proxy with Pydantic schemas, stub fallback, and test suite.
+- [ ] **TODO (Upcoming):** Wire active prompt templates and evaluation benchmarks for BE-06 stages 2–7.
+- [ ] **TODO (Upcoming):** Capstone AI Agent / AI Fluency track integrations.
+
+---
+
+## License & Attribution
+
+- **License:** Licensed under the [MIT License](LICENSE).
+- **Author:** Joshua Klyne Pudadera — Backend AI Intern @ FlyRank AI ([Portfolio](https://shua-kyle.me) · [LinkedIn](https://www.linkedin.com/in/joshua-klyne-pudadera-b76b73368/))
