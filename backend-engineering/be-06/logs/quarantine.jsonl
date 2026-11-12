@@ -1,0 +1,14 @@
+{
+  "input": {
+    "subject": "s",
+    "raw_text": "offer",
+    "from_address": "a@b.co",
+    "known_from_rules": {
+      "company": "",
+      "job_title": ""
+    }
+  },
+  "error": "no JSON object found in the reply",
+  "raw": "BANANA",
+  "prompt_version": "job-email-v1"
+}

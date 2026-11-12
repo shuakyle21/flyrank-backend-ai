@@ -19,7 +19,7 @@ class Settings(BaseModel):
     llm_api_key: str = Field(min_length=1)
     llm_model: str = Field(min_length=1)
     max_input_length: int =Field(default=4000, gt=0)
-    llm_stub: bool = True
+    llm_stub: bool = False
 
     @field_validator("llm_stub", mode="before")
     @classmethod
@@ -32,7 +32,7 @@ def _read_settings() -> Settings:
         llm_base_url=AnyHttpUrl(os.environ["LLM_BASE_URL"]),
         llm_api_key=os.environ["LLM_API_KEY"],
         llm_model=os.environ["LLM_MODEL"],
-        llm_stub=os.environ.get("LLM_STUB", "1")
+        llm_stub=os.environ.get("LLM_STUB", "0")
     )
     except (KeyError, ValidationError) as exc:
         raise RuntimeError(
