@@ -1,12 +1,11 @@
 from functools import lru_cache
 from pathlib import Path
+
 from openai import OpenAI
+from pydantic import ValidationError
 
 from src.llm.config import get_settings
-from src.llm.schemas import JobEmail, Status
-
-from pydantic import ValidationError
-from src.llm.schemas import Classification
+from src.llm.schemas import Classification, JobEmail, Status
 
 PROMPT_PATH = Path(__file__).resolve().parents[2] / "prompts" / "job-email-v1.md"
 PROMPT_VERSION = PROMPT_PATH.stem
@@ -16,14 +15,14 @@ settings = get_settings()
 client = OpenAI(
     base_url=str(settings.llm_base_url),
     api_key=settings.llm_api_key,
+    timeout=30.0,
+    max_retries=0,  # retries are handled in main.call_model, not the SDK
 )
-
 
 @lru_cache(maxsize=1)
 def system_prompt() -> str:
     template = PROMPT_PATH.read_text(encoding="utf-8")
     return template.replace("{STATUS_VALUES}", ", ".join(s.value for s in Status))
-
 
 def extract_json(text: str) -> str | None:
     """Strip Markdown code fences or extract the outermost {...} block."""

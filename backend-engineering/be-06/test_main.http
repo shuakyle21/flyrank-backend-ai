@@ -9,26 +9,34 @@ GET http://127.0.0.1:8000/hello/User
 Accept: application/json
 
 ###
-
-
-POST https://llmrouter.boyemma.com/v1/chat/completions
-Authorization: Bearer {{LLM_API_KEY}}
-Content-Type: application/json
+GET {{baseUrl}}/
 Accept: application/json
 
+### a. Offer Email
+POST http://127.0.0.1:8000/classify
+Content-Type: application/json
+
 {
-  "model": "auto",
-  "temperature": 0,
-  "response_format": { "type": "json_object" },
-  "messages": [
-    {
-      "role": "system",
-      "content": "Classify one job-application email. Return exactly one JSON object with keys status, company, job_title, max_stage."
-    },
-    {
-      "role": "user",
-      "content": "{\"subject\":\"Interview invite\",\"raw_text\":\"We'd like to book a call for the Backend Engineer role at Acme.\",\"from_address\":\"recruiting@acme.com\",\"known_from_rules\":{\"company\":\"Acme\",\"job_title\":\"Backend Engineer\"}}"
-    }
-  ]
+  "subject": "Your application for Backend Engineer at Acme",
+  "from_address": "careers@acme.dev",
+  "raw_text": "Hi Sam,\n\nThanks for interviewing with us. We're delighted to offer you the Backend Engineer role at Acme. The formal offer letter is attached.\n\nWe'd appreciate a reply by Friday.\n\nBest,\nAcme Talent",
+  "known_from_rules": {
+    "company": "Acme",
+    "job_title": "Backend Engineer"
+  }
 }
 
+### b.Invalid body - expect 400 naming the missing field
+POST {{baseUrl}}/classify
+Content-Type: application/json
+
+{
+  "from_address": "careers@acme.dev",
+  "raw_text": "Thanks for applying"
+}
+
+### c. String body sent as application/json - expect 400 (json_invalid)
+POST {{baseUrl}}/classify
+Content-Type: application/json
+
+"just a string"

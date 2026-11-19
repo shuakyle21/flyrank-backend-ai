@@ -48,3 +48,10 @@ Copy the names from `.env.example` into `.env` and fill in the values. The app r
 - `LLM_STUB`: `1` (default) returns a fixed answer without calling a model; `0` returns 503 until the model is wired
 
 `.env` is git-ignored.
+
+## Reliability (Stage 4)
+
+- Timeouts: the client waits 30 s per call (`timeout=30.0`); a timeout returns 504.
+- Retries: the SDK's own retries are off (`max_retries=0`). Our `call_model` retries only timeouts, 429 and 5xx, with waits of 1 s, 2 s, 4 s plus jitter, or the `Retry-After` value on 429. 400, 401 and 403 are never retried.
+- Cost log: one JSON line per model call with prompt version, model, input and output tokens, duration in ms, and whether it was the repair call.
+- Kill switch: `LLM_ENABLED=false` returns 503 without calling the model.

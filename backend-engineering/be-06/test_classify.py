@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from httpx import Request
-from openai import APIConnectionError
+from httpx import Request, Response
+from openai import APIConnectionError, AuthenticationError, RateLimitError
 
 import main
 
@@ -30,7 +30,7 @@ def fake_client(create):
 
 
 def fake_reply(content):
-    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))], usage=None)
 
 
 def test_stub_mode_returns_fixed_answer(api, monkeypatch):
@@ -102,3 +102,64 @@ def test_failed_repair_quarantines_and_422(api, monkeypatch, tmp_path):
     lines = (tmp_path / "quarantine.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
     assert all(json.loads(line)["prompt_version"] == "job-email-v1" for line in lines)
+
+
+def status_error(cls, status):
+    request = Request("POST", "https://llmrouter.boyemma.com/v1")
+    return cls("boom", response=Response(status, request=request, headers={"retry-after": "0"}), body=None)
+
+
+def test_kill_switch_returns_503_without_model_call(api, monkeypatch):
+    monkeypatch.setenv("LLM_STUB", "0")
+    monkeypatch.setenv("LLM_ENABLED", "false")
+
+    def create(**kw):
+        raise AssertionError("model must not be called")
+
+    monkeypatch.setattr(main, "client", fake_client(create))
+    r = api.post("/classify", json=EMAIL)
+    assert r.status_code == 503
+
+
+def test_rate_limit_is_retried_then_succeeds(api, monkeypatch):
+    monkeypatch.setenv("LLM_STUB", "0")
+    monkeypatch.setattr(main.time, "sleep", lambda s: None)
+    outcomes = iter([
+        status_error(RateLimitError, 429),
+        fake_reply('{"status": "offer", "company": "Acme", "job_title": "Backend Engineer", "max_stage": 5}'),
+    ])
+    calls = []
+
+    def create(**kw):
+        calls.append(kw)
+        outcome = next(outcomes)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(main, "client", fake_client(create))
+    r = api.post("/classify", json=EMAIL)
+    assert r.status_code == 200
+    assert len(calls) == 2
+
+
+def test_auth_error_is_not_retried(api, monkeypatch):
+    monkeypatch.setenv("LLM_STUB", "0")
+    calls = []
+
+    def create(**kw):
+        calls.append(kw)
+        raise status_error(AuthenticationError, 401)
+
+    monkeypatch.setattr(main, "client", fake_client(create))
+    r = api.post("/classify", json=EMAIL)
+    assert r.status_code == 500
+    assert r.json()["detail"] == "LLM provider rejected the API key"
+    assert len(calls) == 1
+
+
+def test_client_follows_spec_timeout_and_no_sdk_retries():
+    from src.llm.client import client
+
+    assert client.timeout <= 60  # spec: explicit timeout of 60 s or less
+    assert client.max_retries == 0  # retries live in main.call_model

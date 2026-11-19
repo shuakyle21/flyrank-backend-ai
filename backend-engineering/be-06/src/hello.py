@@ -1,9 +1,10 @@
 
 from openai import OpenAI
-from openai.types.shared_params import ResponseFormatJSONObject
 from openai.types.chat import ChatCompletionUserMessageParam
+from openai.types.shared_params import ResponseFormatJSONObject
 
 from src.llm.config import Settings
+
 cfg = Settings
 
 client = OpenAI(

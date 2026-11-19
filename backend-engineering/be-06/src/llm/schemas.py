@@ -1,6 +1,7 @@
-import os
 from enum import StrEnum
+
 from pydantic import BaseModel, ConfigDict, Field
+
 
 class Status(StrEnum):
     APPLIED = "applied"
