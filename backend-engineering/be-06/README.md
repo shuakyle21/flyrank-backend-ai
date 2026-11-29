@@ -96,3 +96,7 @@ At ~970 input and ~31 output tokens per call, 10,000 requests a day is ~9.7M inp
 ## What I'd fix with another day
 
 The eight cases are ones I wrote myself, so 8/8 mostly shows the prompt matches my own examples; I'd grow it to 25 split easy/hard, run a second model, and add refusal cases to see where it actually breaks.
+
+## AI vs me (bonus rematch)
+
+The AI-built version lives in [`ai-version/`](ai-version/README.md), with the same eval set and a self-hosted (Ollama) default. Three concrete differences: it strips bidi/control characters and JSON-encodes the email as data, it parses HTTP-date `Retry-After` and logs an `attempts` count, and it returns a fixed `applied` object in stub mode plus 502 (not 500) for auth failures. It avoided the classic traps: 30 s timeout, no raw model text to callers, no retries on 401. Full write-up, checkpoints and the v1 → v2 prompt change are in `ai-version/README.md`.
