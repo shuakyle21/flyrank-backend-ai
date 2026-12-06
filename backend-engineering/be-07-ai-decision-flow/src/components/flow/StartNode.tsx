@@ -1,11 +1,83 @@
-import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
+import { useState } from 'react'
+import { Handle, Position, useReactFlow, type Node, type NodeProps } from '@xyflow/react'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea.tsx'
+import type { RunLog } from '@/lib/runOverlay.ts'
 
-type StartNodeType = Node<{ label: string }, 'start'>
+type StartNodeType = Node<{ label: string; text?: string; result?: string; log?: RunLog }, 'start'>
 
-export function StartNode({ data }: NodeProps<StartNodeType>) {
+async function waitResult(eventId: string) {
+    for (let attempt = 0; attempt < 25; attempt++) {
+        const res = await fetch(`/api/run/${eventId}`)
+
+        if (res.status !== 202) return res.json()
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+    }
+    return undefined
+}
+
+export function StartNode({ id, data }: NodeProps<StartNodeType>) {
+    const { updateNodeData, getNodes, getEdges } = useReactFlow()
+    const [running, setRunning] = useState(false)
+    const [apiKey, setApiKey] = useState('')
+
+    async function runFlow() {
+        setRunning(true)
+        updateNodeData(id, { result: '', log: undefined })
+
+        try {
+            const res = await fetch('/api/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ graph: { nodes: getNodes(), edges: getEdges() }, input: data.text, apiKey }),
+            })
+            const body = await res.json()
+
+            if (!res.ok) {
+                updateNodeData(id, { result: `Error: ${body.error}` })
+                return
+            }
+
+            const result = await waitResult(body.eventId)
+            updateNodeData(id, {
+                result: !result ? 'Timed out waiting for the run' : result.error ? `Failed: ${result.error}` : `Outcome: ${result.outcome}`,
+                log: result,
+            })
+        } catch (err) {
+            updateNodeData(id, { result: `Error: ${err instanceof Error ? err.message : String(err)}` })
+        } finally {
+            setRunning(false)
+        }
+    }
+
     return (
-        <div className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm">
+        <div className="w-64 rounded-md bg-primary p-3 text-sm font-medium text-primary-foreground shadow-sm">
             {data.label}
+            <Textarea
+                value={data.text ?? ''}
+                maxLength={4000}
+                onChange={(e) => updateNodeData(id, { text: e.target.value })}
+                placeholder="Paste the customer enquiry..."
+                className="nodrag nowheel mt-2 bg-background text-foreground"
+            />
+            <input
+                type="password"
+                autoComplete="off"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                placeholder="OpenAI API key (optional)"
+                className="nodrag nowheel mt-2 w-full rounded-md border border-border bg-background px-2 py-1 text-foreground"
+            />
+            <Button
+                size="sm"
+                variant="secondary"
+                className="nodrag mt-2"
+                onClick={runFlow}
+                isDisabled={running || !data.text?.trim()}
+            >
+                {running ? 'Running...' : 'Run'}
+            </Button>
+            {data.result && <p className="mt-2 text-xs font-normal">{data.result}</p>}
             <Handle type="source" position={Position.Bottom}/>
         </div>
     )

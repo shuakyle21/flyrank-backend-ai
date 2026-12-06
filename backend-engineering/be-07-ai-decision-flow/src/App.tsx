@@ -1,73 +1,67 @@
-import {useCallback, useEffect, useState} from 'react';
-import { ReactFlow, Background, Controls, Panel, addEdge, useNodesState, useEdgesState, type Connection } from '@xyflow/react'
-import { Button } from '@/components/ui/button';
+import {useCallback, useEffect, useMemo, useState} from 'react';
+import {
+    ReactFlow,
+    Background,
+    Controls,
+    Panel,
+    addEdge,
+    useNodesState,
+    useEdgesState,
+    type Connection
+} from '@xyflow/react'
+import {Button} from '@/components/ui/button';
 import '@xyflow/react/style.css'
 import {loadFlow, saveFlow} from "@/lib/flowStorage.ts";
 import {StartNode} from "@/components/flow/StartNode.tsx";
-import { DecisionNode } from "@/components/flow/DecisionNode"
-import { ActionNode } from '@/components/flow/ActionNode'
+import {applyRun, type RunLog} from "@/lib/runOverlay.ts";
+import {DecisionNode} from "@/components/flow/DecisionNode"
+import {ActionNode} from '@/components/flow/ActionNode'
 import {DecisionEdge} from "@/components/flow/DecisionEdge.tsx";
+import {ExecutionLog} from "@/components/flow/ExecutionLog.tsx";
+import {FlowIO} from "@/components/flow/FlowIO.tsx";
 
 const initialNodes = [
-    {
-        id: 'n1',
-        position: {
-                x: 10,
-                y: 100
-            },
-        data: {
-            label: 'Input'
-            },
-        type: 'start'
-    },
+    {id: 'n1', position: {x: 60, y: 90}, data: {label: 'Enquiry'}, type: 'start'},
     {
         id: 'n2',
-        position: {
-                x: 100,
-                y: 100
-            },
+        position: {x: 60, y: 310},
         data: {
-            question: 'Is this a custom project?'
-            },
-        type: 'decision'
+            question:
+                'Is this a NEW request for a custom interior or furniture project, such as a fit-out, bespoke pieces, or a space design? Answer NO for anything about an existing order, delivery, invoice, repair, or warranty.',
+        },
+        type: 'decision',
     },
     {
         id: 'n3',
-        position: { x: 0, y:330 },
-        data: {
-            label: 'Custom Project'
-        },
-        type: 'action',
-    }
+        position: {x: 60, y: 670},
+        data: {question: 'Does the project involve a healthcare, hospital, or aged care facility?'},
+        type: 'decision',
+    },
+    {id: 'n4', position: {x: 0, y: 930}, data: {label: 'Healthcare'}, type: 'action'},
+    {id: 'n5', position: {x: 190, y: 930}, data: {label: 'Custom Project'}, type: 'action'},
+    {id: 'n6', position: {x: 420, y: 670}, data: {label: 'Existing Customers'}, type: 'action'},
 ]
 const initialEdges = [
-    {
-        id: 'n1-n2',
-        source: 'n1',
-        target: 'n2',
-        type: 'smoothstep',
-        // label: 'connects with'
-    },
-    {
-        id: 'n2-n3',
-        source: 'n2',
-        target: 'n3',
-        sourceHandle: 'yes',
-        type: 'decision',
-    }
+    {id: 'n1-n2', source: 'n1', target: 'n2', type: 'smoothstep'},
+    {id: 'n2-n3', source: 'n2', target: 'n3', sourceHandle: 'yes', type: 'decision'},
+    {id: 'n2-n6', source: 'n2', target: 'n6', sourceHandle: 'no', type: 'decision'},
+    {id: 'n3-n4', source: 'n3', target: 'n4', sourceHandle: 'yes', type: 'decision'},
+    {id: 'n3-n5', source: 'n3', target: 'n5', sourceHandle: 'no', type: 'decision'},
 ]
 
 
 function App() {
-    const nodeTypes = { start: StartNode, decision: DecisionNode, action: ActionNode }
-    const edgeTypes = { decision: DecisionEdge }
-    const [saved] = useState(()=>loadFlow({ nodes: initialNodes, edges:initialEdges}))
+    const nodeTypes = {start: StartNode, decision: DecisionNode, action: ActionNode}
+    const edgeTypes = {decision: DecisionEdge}
+    const [saved] = useState(() => loadFlow({nodes: initialNodes, edges: initialEdges}))
 
     const [nodes, setNodes, onNodesChange] = useNodesState(saved.nodes)
     const [edges, setEdges, onEdgesChange] = useEdgesState(saved.edges)
+    const runLog = nodes.find((n) => n.type === 'start')?.data.log as RunLog | undefined
+    const shown = useMemo(() => applyRun(nodes, edges, runLog), [nodes, edges, runLog])
 
     useEffect(() => {
-        saveFlow({ nodes, edges })
+        saveFlow({nodes, edges})
     }, [nodes, edges])
 
     const onConnect = useCallback(
@@ -75,39 +69,53 @@ function App() {
         [setEdges],
     )
 
+    function resetFlow() {
+        setNodes(initialNodes)
+        setEdges(initialEdges)
+    }
+
     function addNode(type: 'decision' | 'action') {
         const newNode = {
             id: crypto.randomUUID(),
             type,
             position: {x: 200, y: 200},
-            data: type === 'decision' ? { question: 'New question' } : { label: 'New action' }
+            data: type === 'decision' ? {question: 'New question'} : {label: 'New action'}
         }
         setNodes((nds) => [...nds, newNode])
     }
+
     return (
         <main className="flex h-svh flex-col">
             <h1 className="font-heading p-4 text-2xl font-semibold text-foreground">
                 AI Decision Flow
             </h1>
-            <div className="flex-1">
-                <ReactFlow
-                    nodes={nodes}
-                    edges={edges}
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
-                    onConnect={onConnect}
-                    nodeTypes={nodeTypes}
-                    edgeTypes={edgeTypes}
-                    defaultEdgeOptions={{ type: 'decision'}}
-                >
-                    <Background />
-                    <Controls/>
-                    <Panel position="top-left" className="flex gap-2">
-                        <Button size="sm" onClick={() => addNode('decision')}>Add decision</Button>
-                        <Button size="sm" onClick={() => addNode('action')}>Add action</Button>
-                        <Button size="sm" variant="outline" isDisabled>Run</Button>
-                    </Panel>
-                </ReactFlow>
+            <div className="flex min-h-0 flex-1">
+                <div className="flex-1">
+                    <ReactFlow
+                        nodes={shown.nodes}
+                        edges={shown.edges}
+                        onNodesChange={onNodesChange}
+                        onEdgesChange={onEdgesChange}
+                        onConnect={onConnect}
+                        nodeTypes={nodeTypes}
+                        edgeTypes={edgeTypes}
+                        defaultEdgeOptions={{type: 'decision'}}
+                        fitView
+                    >
+                        <Background/>
+                        <Controls/>
+                        <Panel position="top-left" className="flex gap-2">
+                            <Button size="sm" onClick={() => addNode('decision')}>Add decision</Button>
+                            <Button size="sm" onClick={() => addNode('action')}>Add action</Button>
+                            <Button size="sm" variant="outline" onClick={resetFlow}>Reset flow</Button>
+                            <FlowIO nodes={nodes} edges={edges} onImport={(flow) => {
+                                setNodes(flow.nodes)
+                                setEdges(flow.edges)
+                            }}/>
+                        </Panel>
+                    </ReactFlow>
+                </div>
+                {runLog && <ExecutionLog steps={runLog.steps} outcome={runLog.outcome} error={runLog.error}/>}
             </div>
         </main>
     )
