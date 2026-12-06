@@ -26,3 +26,7 @@ dist-ssr
 # Environment variables
 # Verification proof artifacts
 .verify-artifacts
+
+# Documentations
+AGENTS.md
+CLAUDE.md

@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
-import { ReactFlow, Background, Controls, addEdge, useNodesState, useEdgesState, type Connection } from '@xyflow/react'
-
+import { ReactFlow, Background, Controls, Panel, addEdge, useNodesState, useEdgesState, type Connection } from '@xyflow/react'
+import { Button } from '@/components/ui/button';
 import '@xyflow/react/style.css'
 import {loadFlow, saveFlow} from "@/lib/flowStorage.ts";
 import {StartNode} from "@/components/flow/StartNode.tsx";
@@ -63,7 +63,7 @@ function App() {
     const edgeTypes = { decision: DecisionEdge }
     const [saved] = useState(()=>loadFlow({ nodes: initialNodes, edges:initialEdges}))
 
-    const [nodes, , onNodesChange] = useNodesState(saved.nodes)
+    const [nodes, setNodes, onNodesChange] = useNodesState(saved.nodes)
     const [edges, setEdges, onEdgesChange] = useEdgesState(saved.edges)
 
     useEffect(() => {
@@ -74,6 +74,16 @@ function App() {
         (params: Connection) => setEdges((eds) => addEdge(params, eds)),
         [setEdges],
     )
+
+    function addNode(type: 'decision' | 'action') {
+        const newNode = {
+            id: crypto.randomUUID(),
+            type,
+            position: {x: 200, y: 200},
+            data: type === 'decision' ? { question: 'New question' } : { label: 'New action' }
+        }
+        setNodes((nds) => [...nds, newNode])
+    }
     return (
         <main className="flex h-svh flex-col">
             <h1 className="font-heading p-4 text-2xl font-semibold text-foreground">
@@ -91,7 +101,12 @@ function App() {
                     defaultEdgeOptions={{ type: 'decision'}}
                 >
                     <Background />
-                    <Controls />
+                    <Controls/>
+                    <Panel position="top-left" className="flex gap-2">
+                        <Button size="sm" onClick={() => addNode('decision')}>Add decision</Button>
+                        <Button size="sm" onClick={() => addNode('action')}>Add action</Button>
+                        <Button size="sm" variant="outline" isDisabled>Run</Button>
+                    </Panel>
                 </ReactFlow>
             </div>
         </main>
