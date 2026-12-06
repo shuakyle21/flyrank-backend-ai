@@ -1,27 +1,24 @@
-import { useCallback } from 'react';
+import {useCallback, useEffect, useState} from 'react';
+import { ReactFlow, Background, Controls, addEdge, useNodesState, useEdgesState, type Connection } from '@xyflow/react'
 
-import {
-    ReactFlow,
-    Background,
-    Controls,
-    addEdge,
-    useNodesState,
-    useEdgesState,
-    type Connection,
-} from '@xyflow/react'
 import '@xyflow/react/style.css'
+import {loadFlow, saveFlow} from "@/lib/flowStorage.ts";
+import {StartNode} from "@/components/flow/StartNode.tsx";
+import { DecisionNode } from "@/components/flow/DecisionNode"
+import { ActionNode } from '@/components/flow/ActionNode'
+import {DecisionEdge} from "@/components/flow/DecisionEdge.tsx";
 
 const initialNodes = [
     {
         id: 'n1',
         position: {
-                x: 0,
-                y: 0
+                x: 10,
+                y: 100
             },
         data: {
             label: 'Input'
             },
-        type: 'input'
+        type: 'start'
     },
     {
         id: 'n2',
@@ -30,12 +27,19 @@ const initialNodes = [
                 y: 100
             },
         data: {
-            label: 'Output'
+            question: 'Is this a custom project?'
             },
-        type: 'output'
+        type: 'decision'
     },
+    {
+        id: 'n3',
+        position: { x: 0, y:330 },
+        data: {
+            label: 'Custom Project'
+        },
+        type: 'action',
+    }
 ]
-
 const initialEdges = [
     {
         id: 'n1-n2',
@@ -44,11 +48,27 @@ const initialEdges = [
         type: 'smoothstep',
         // label: 'connects with'
     },
+    {
+        id: 'n2-n3',
+        source: 'n2',
+        target: 'n3',
+        sourceHandle: 'yes',
+        type: 'decision',
+    }
 ]
 
+
 function App() {
-    const [nodes, , onNodesChange] = useNodesState(initialNodes)
-    const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+    const nodeTypes = { start: StartNode, decision: DecisionNode, action: ActionNode }
+    const edgeTypes = { decision: DecisionEdge }
+    const [saved] = useState(()=>loadFlow({ nodes: initialNodes, edges:initialEdges}))
+
+    const [nodes, , onNodesChange] = useNodesState(saved.nodes)
+    const [edges, setEdges, onEdgesChange] = useEdgesState(saved.edges)
+
+    useEffect(() => {
+        saveFlow({ nodes, edges })
+    }, [nodes, edges])
 
     const onConnect = useCallback(
         (params: Connection) => setEdges((eds) => addEdge(params, eds)),
@@ -66,6 +86,9 @@ function App() {
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}
                     onConnect={onConnect}
+                    nodeTypes={nodeTypes}
+                    edgeTypes={edgeTypes}
+                    defaultEdgeOptions={{ type: 'decision'}}
                 >
                     <Background />
                     <Controls />
