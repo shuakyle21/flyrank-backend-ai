@@ -27,3 +27,20 @@ jobs:
           cache-dependency-path: backend-engineering/be-07-ai-decision-flow/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY}}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.VPS_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy frontend
+        run: rsync -az --delete dist/ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/ai-decision-flow/
+
+      - name: Sync server code
+        run: >
+          rsync -az --no-owner --no-group
+          --exclude=.env --exclude=node_modules --exclude=dist --exclude=.git
+          --exclude=.idea --exclude=.claude --exclude=.ai --exclude=.audit
+          --exclude=.verify-artifacts
+          ./ ???@???:/opt/ai-decision-flow/
