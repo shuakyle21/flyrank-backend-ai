@@ -4,6 +4,9 @@ export type RunStep = { nodeId: string; decision: 'YES' | 'NO'; reason: string }
 export type RunLog = { steps: RunStep[]; outcome: string; error?: string; failedNodeId?: string }
 export type NodeRun = { decision?: 'YES' | 'NO'; reason?: string; error?: string }
 
+export const GLOW_VISITED = 'ring-1 ring-yes shadow-[0_0_12px_var(--yes)]'
+export const GLOW_FAILED = 'ring-1 ring-destructive shadow-[0_0_12px_var(--destructive)]'
+
 // Derived view of the last run: never saved, so editing the flow can't leave stale styling behind.
 export function applyRun(nodes: Node[], edges: Edge[], log?: RunLog): { nodes: Node[]; edges: Edge[] } {
     const start = nodes.find((n) => n.type === 'start')
@@ -31,7 +34,7 @@ export function applyRun(nodes: Node[], edges: Edge[], log?: RunLog): { nodes: N
             const step = stepByNode.get(n.id)
             const error = n.id === log.failedNodeId ? log.error : undefined
             const failed = error !== undefined
-            const className = failed ? 'rounded-md ring-4 ring-destructive' : visited.has(n.id) ? 'rounded-md ring-4 ring-yes' : 'opacity-40'
+            const className = failed ? GLOW_FAILED : visited.has(n.id) ? GLOW_VISITED : 'opacity-40'
             const run: NodeRun | undefined = step || error ? { decision: step?.decision, reason: step?.reason, error } : undefined
             const key = JSON.stringify([className, run])
             const cached = nodeCache.get(n)
@@ -45,7 +48,7 @@ export function applyRun(nodes: Node[], edges: Edge[], log?: RunLog): { nodes: N
             const cached = edgeCache.get(e)
             if (cached?.taken === taken) return cached.out
             const out = taken
-                ? { ...e, animated: true, style: { ...e.style, strokeWidth: 3 } }
+                ? { ...e, animated: true, style: { ...e.style, strokeWidth: 1.5, filter: 'drop-shadow(0 0 3px currentColor)' } }
                 : { ...e, style: { ...e.style, opacity: 0.25 } }
             edgeCache.set(e, { taken, out })
             return out
