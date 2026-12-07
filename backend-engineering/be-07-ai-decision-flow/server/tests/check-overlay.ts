@@ -26,4 +26,18 @@ assert.equal((failed.nodes.find((n) => n.id === 'd1')?.data.run as { error: stri
 assert.equal(failed.nodes.find((n) => n.id === 'd1')?.className, 'rounded-md ring-4 ring-destructive')
 
 assert.equal(applyRun(nodes, edges, undefined).nodes, nodes)
+
+const okLog = { steps: [{ nodeId: 'd1', decision: 'NO' as const, reason: 'r' }], outcome: 'b' }
+const before = applyRun(nodes, edges, okLog)
+const moved = nodes.map((n) => (n.id === 'a' ? { ...n, position: { x: 50, y: 50 } } : n))
+const after = applyRun(moved, edges, okLog)
+assert.equal(after.nodes.find((n) => n.id === 'b'), before.nodes.find((n) => n.id === 'b'))
+assert.equal(after.nodes.find((n) => n.id === 'd1'), before.nodes.find((n) => n.id === 'd1'))
+assert.notEqual(after.nodes.find((n) => n.id === 'a'), before.nodes.find((n) => n.id === 'a'))
+assert.deepEqual(after.nodes.find((n) => n.id === 'a')?.position, { x: 50, y: 50 })
+assert.equal(after.edges[0], before.edges[0])
+const otherRun = applyRun(nodes, edges, { steps: [{ nodeId: 'd1', decision: 'YES', reason: 'r2' }], outcome: 'a' })
+assert.equal(otherRun.nodes.find((n) => n.id === 'a')?.className, 'rounded-md ring-4 ring-yes')
+assert.equal((otherRun.nodes.find((n) => n.id === 'd1')?.data.run as { reason: string }).reason, 'r2')
+assert.equal(otherRun.edges.find((e) => e.id === 'e1')?.animated, true)
 console.log('overlay ok')

@@ -33,12 +33,27 @@ export function applyRun(nodes: Node[], edges: Edge[], log?: RunLog): { nodes: N
             const failed = error !== undefined
             const className = failed ? 'rounded-md ring-4 ring-destructive' : visited.has(n.id) ? 'rounded-md ring-4 ring-yes' : 'opacity-40'
             const run: NodeRun | undefined = step || error ? { decision: step?.decision, reason: step?.reason, error } : undefined
-            return { ...n, className, data: run ? { ...n.data, run } : n.data }
+            const key = JSON.stringify([className, run])
+            const cached = nodeCache.get(n)
+            if (cached?.key === key) return cached.out
+            const out = { ...n, className, data: run ? { ...n.data, run } : n.data }
+            nodeCache.set(n, { key, out })
+            return out
         }),
-        edges: edges.map((e) =>
-            takenEdges.has(e.id)
+        edges: edges.map((e) => {
+            const taken = takenEdges.has(e.id)
+            const cached = edgeCache.get(e)
+            if (cached?.taken === taken) return cached.out
+            const out = taken
                 ? { ...e, animated: true, style: { ...e.style, strokeWidth: 3 } }
-                : { ...e, style: { ...e.style, opacity: 0.25 } },
-        ),
+                : { ...e, style: { ...e.style, opacity: 0.25 } }
+            edgeCache.set(e, { taken, out })
+            return out
+        }),
     }
 }
+
+// Same input object + same derived overlay returns the same output object, so moving one node
+// does not hand React Flow a new object for every other node.
+const nodeCache = new WeakMap<Node, { key: string; out: Node }>()
+const edgeCache = new WeakMap<Edge, { taken: boolean; out: Edge }>()
