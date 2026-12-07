@@ -48,11 +48,11 @@ const initialEdges = [
     {id: 'n3-n4', source: 'n3', target: 'n4', sourceHandle: 'yes', type: 'decision'},
     {id: 'n3-n5', source: 'n3', target: 'n5', sourceHandle: 'no', type: 'decision'},
 ]
+const nodeTypes = {start: StartNode, decision: DecisionNode, action: ActionNode}
+const edgeTypes = {decision: DecisionEdge}
 
 
 function App() {
-    const nodeTypes = {start: StartNode, decision: DecisionNode, action: ActionNode}
-    const edgeTypes = {decision: DecisionEdge}
     const [saved] = useState(() => loadFlow({nodes: initialNodes, edges: initialEdges}))
 
     const [nodes, setNodes, onNodesChange] = useNodesState(saved.nodes)
