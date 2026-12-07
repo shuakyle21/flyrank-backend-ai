@@ -4,7 +4,7 @@
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark, .dark *));
 
 /*noinspection CssUnresolvedCustomProperty*/
 @theme inline {
@@ -41,6 +41,31 @@
 }
 
 :root {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #0a0b0d;
+    --card: #f7f8fa;
+    --card-foreground: #0a0b0d;
+    --popover: #ffffff;
+    --popover-foreground: #0a0b0d;
+    --primary: #0a0b0d;
+    --primary-foreground: #ffffff;
+    --secondary: #eceef1;
+    --secondary-foreground: #0a0b0d;
+    --muted: #f1f3f5;
+    --muted-foreground: #565d67;
+    --accent: #eceef1;
+    --accent-foreground: #0a0b0d;
+    --destructive: #b42318;
+    --border: rgb(0 0 0 / 12%);
+    --input: rgb(0 0 0 / 16%);
+    --ring: #00558b;
+    --radius: 0.125rem;
+    --yes: #0b7a5c;
+    --no: #b42318;
+}
+
+.dark {
     color-scheme: dark;
     --background: #0a0b0d;
     --foreground: #e6e8eb;
@@ -67,7 +92,7 @@
 
 .react-flow {
     --xy-background-color: var(--background);
-    --xy-edge-stroke: rgb(255 255 255 / 35%);
+    --xy-edge-stroke: color-mix(in oklab, var(--foreground) 35%, transparent);
     --xy-handle-background-color: var(--background);
     --xy-handle-border-color: var(--muted-foreground);
     --xy-controls-box-shadow: none;
