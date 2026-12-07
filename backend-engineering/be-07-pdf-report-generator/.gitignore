@@ -1,0 +1,8 @@
+node_modules/
+report.db
+reports/
+
+# local-only
+.DS_Store
+.idea/
+*.pdf
