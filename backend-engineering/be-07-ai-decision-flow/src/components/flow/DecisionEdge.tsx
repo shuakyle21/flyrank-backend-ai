@@ -31,13 +31,14 @@ export function DecisionEdge({
     const color = isYes ? 'var(--yes)' : 'var(--no)'
     return (
         <>
-            <BaseEdge id={id} path={path} markerEnd={markerEnd} style={{...style, stroke: color}}/>
+            <BaseEdge id={id} path={path} markerEnd={markerEnd} style={{...style, stroke: color, color}}/>
             <EdgeLabelRenderer>
                 <div
-                    className="nodrag nopan absolute rounded px-2 py-0.5
-                    text-xs font-semibold text-white"
+                    className="nodrag nopan absolute border bg-background px-1.5 py-px
+                    text-[10px] font-semibold tracking-[0.2em]"
                     style={{
-                        backgroundColor: color,
+                        borderColor: color,
+                        color,
                         transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
                     }}
                 >
