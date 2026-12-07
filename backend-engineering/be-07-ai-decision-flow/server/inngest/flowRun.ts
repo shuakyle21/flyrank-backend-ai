@@ -17,11 +17,16 @@ async function decideOrGiveUp(question: string, input: string, apiKey?: string) 
     try {
         return await decide(question, input, NO_KEYWORD_MATCH, apiKey)
     } catch (err) {
+        // Provider error text can echo the API key, so only a generic message leaves the server.
+        console.error('LLM decision failed:', err)
         const status = (err as { status?: number }).status
+        const message = err instanceof Error && err.message.startsWith('Unparseable decision')
+            ? 'Model returned an answer that could not be parsed'
+            : status ? `LLM request failed (HTTP ${status})` : 'LLM request failed (network error or timeout)'
         if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) {
-            throw new NonRetriableError(err instanceof Error ? err.message : String(err))
+            throw new NonRetriableError(message)
         }
-        throw err
+        throw new Error(message)
     }
 }
 
