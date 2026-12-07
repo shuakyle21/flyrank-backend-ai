@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from '@xyflow/react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea.tsx'
@@ -6,13 +6,14 @@ import type { RunLog } from '@/lib/runOverlay.ts'
 
 type StartNodeType = Node<{ label: string; text?: string; result?: string; log?: RunLog }, 'start'>
 
-async function waitResult(eventId: string) {
+async function waitResult(eventId: string, signal: AbortSignal) {
     // Slow LLM routers take 20-40s per decision node, so wait up to 2 minutes.
     for (let attempt = 0; attempt < 120; attempt++) {
-        const res = await fetch(`/api/run/${eventId}`)
+        const res = await fetch(`/api/run/${eventId}`, { signal })
 
         if (res.status !== 202) return res.json()
         await new Promise((resolve) => setTimeout(resolve, 1000))
+        signal.throwIfAborted()
     }
     return undefined
 }
@@ -21,8 +22,14 @@ export function StartNode({ id, data }: NodeProps<StartNodeType>) {
     const { updateNodeData, getNodes, getEdges } = useReactFlow()
     const [running, setRunning] = useState(false)
     const [apiKey, setApiKey] = useState('')
+    const polling = useRef<AbortController | null>(null)
+
+    useEffect(() => () => polling.current?.abort(), [])
 
     async function runFlow() {
+        polling.current?.abort()
+        const controller = new AbortController()
+        polling.current = controller
         setRunning(true)
         updateNodeData(id, { result: '', log: undefined })
 
@@ -31,6 +38,7 @@ export function StartNode({ id, data }: NodeProps<StartNodeType>) {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ graph: { nodes: getNodes(), edges: getEdges() }, input: data.text, apiKey }),
+                signal: controller.signal,
             })
             const body = await res.json()
 
@@ -39,15 +47,16 @@ export function StartNode({ id, data }: NodeProps<StartNodeType>) {
                 return
             }
 
-            const result = await waitResult(body.eventId)
+            const result = await waitResult(body.eventId, controller.signal)
             updateNodeData(id, {
                 result: !result ? 'Timed out waiting for the run' : result.error ? `Failed: ${result.error}` : `Outcome: ${result.outcome}`,
                 log: result,
             })
         } catch (err) {
+            if (controller.signal.aborted) return
             updateNodeData(id, { result: `Error: ${err instanceof Error ? err.message : String(err)}` })
         } finally {
-            setRunning(false)
+            if (!controller.signal.aborted) setRunning(false)
         }
     }
 
