@@ -113,7 +113,7 @@ function App() {
                         fitView>
                         <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgb(255 255 255 / 0.14)"/>
                         <Controls/>
-                        <Panel position="top-left" className="flex gap-2">
+                        <Panel position="top-left" className="flex max-w-[calc(100%-30px)] flex-wrap gap-2">
                             <Button size="sm" onClick={() => addNode('decision')}>Add decision</Button>
                             <Button size="sm" onClick={() => addNode('action')}>Add action</Button>
                             <Button size="sm" variant="outline" onClick={resetFlow}>Reset flow</Button>
