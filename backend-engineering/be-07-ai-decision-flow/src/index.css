@@ -108,6 +108,10 @@
     border: 1px solid var(--border);
 }
 
+.react-flow.light .react-flow__attribution a {
+    color: var(--muted-foreground);
+}
+
 .react-flow__handle {
     border-radius: 1px;
 }

@@ -5,6 +5,11 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>be-07-ai-decision-flow</title>
+    <script>
+      try {
+        if (localStorage.getItem('flow-theme') === 'light') document.documentElement.classList.remove('dark')
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

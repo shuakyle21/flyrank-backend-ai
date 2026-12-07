@@ -76,7 +76,7 @@ export function StartNode({ id, data }: NodeProps<StartNodeType>) {
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="OpenAI API key (optional)"
-                className="nodrag nowheel mt-2 w-full rounded-sm border border-input bg-background px-2 py-1 text-foreground"
+                className="nodrag nowheel mt-2 w-full rounded-sm border border-input bg-background px-2 py-1 text-foreground placeholder:text-muted-foreground"
             />
             <Button
                 size="sm"

@@ -20,6 +20,8 @@ import {ActionNode} from '@/components/flow/ActionNode'
 import {DecisionEdge} from "@/components/flow/DecisionEdge.tsx";
 import {ExecutionLog} from "@/components/flow/ExecutionLog.tsx";
 import {FlowIO} from "@/components/flow/FlowIO.tsx";
+import {ThemeToggle} from "@/components/flow/ThemeToggle.tsx";
+import {useTheme} from "@/lib/theme.ts";
 
 const initialNodes = [
     {id: 'n1', position: {x: 60, y: 90}, data: {label: 'Enquiry'}, type: 'start'},
@@ -54,6 +56,7 @@ const edgeTypes = {decision: DecisionEdge}
 
 
 function App() {
+    const [theme, toggleTheme] = useTheme()
     const [saved] = useState(() => loadFlow({nodes: initialNodes, edges: initialEdges}))
 
     const [nodes, setNodes, onNodesChange] = useNodesState(saved.nodes)
@@ -109,9 +112,9 @@ function App() {
                         nodeTypes={nodeTypes}
                         edgeTypes={edgeTypes}
                         defaultEdgeOptions={{type: 'decision'}}
-                        forceColorMode="dark"
+                        forceColorMode={theme}
                         fitView>
-                        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgb(255 255 255 / 0.14)"/>
+                        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="var(--input)"/>
                         <Controls/>
                         <Panel position="top-left" className="flex max-w-[calc(100%-30px)] flex-wrap gap-2">
                             <Button size="sm" onClick={() => addNode('decision')}>Add decision</Button>
@@ -121,6 +124,7 @@ function App() {
                                 setNodes(flow.nodes)
                                 setEdges(flow.edges)
                             }}/>
+                            <ThemeToggle theme={theme} onToggle={toggleTheme}/>
                         </Panel>
                     </ReactFlow>
                 </div>
