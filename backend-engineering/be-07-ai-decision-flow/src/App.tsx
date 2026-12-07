@@ -2,6 +2,7 @@ import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     ReactFlow,
     Background,
+    BackgroundVariant,
     Controls,
     Panel,
     addEdge,
@@ -108,8 +109,9 @@ function App() {
                         nodeTypes={nodeTypes}
                         edgeTypes={edgeTypes}
                         defaultEdgeOptions={{type: 'decision'}}
+                        forceColorMode="dark"
                         fitView>
-                        <Background/>
+                        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgb(255 255 255 / 0.14)"/>
                         <Controls/>
                         <Panel position="top-left" className="flex gap-2">
                             <Button size="sm" onClick={() => addNode('decision')}>Add decision</Button>

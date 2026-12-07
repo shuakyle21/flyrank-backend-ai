@@ -65,6 +65,28 @@
     --no: #f87171;
 }
 
+.react-flow {
+    --xy-background-color: var(--background);
+    --xy-edge-stroke: rgb(255 255 255 / 35%);
+    --xy-handle-background-color: var(--background);
+    --xy-handle-border-color: var(--muted-foreground);
+    --xy-controls-box-shadow: none;
+    --xy-controls-button-background-color: var(--card);
+    --xy-controls-button-background-color-hover: var(--secondary);
+    --xy-controls-button-color: var(--muted-foreground);
+    --xy-controls-button-color-hover: var(--foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-attribution-background-color: transparent;
+}
+
+.react-flow__controls {
+    border: 1px solid var(--border);
+}
+
+.react-flow__handle {
+    border-radius: 1px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
