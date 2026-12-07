@@ -94,7 +94,7 @@ function App() {
 
     return (
         <main className="flex h-svh flex-col">
-            <h1 className="font-heading p-4 text-2xl font-semibold text-foreground">
+            <h1 className="font-heading px-4 py-3 text-sm font-semibold tracking-[0.3em] text-foreground uppercase">
                 AI Decision Flow
             </h1>
             <div className="flex min-h-0 flex-1 flex-col">
