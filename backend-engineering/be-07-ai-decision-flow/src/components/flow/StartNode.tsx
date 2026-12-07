@@ -7,7 +7,8 @@ import type { RunLog } from '@/lib/runOverlay.ts'
 type StartNodeType = Node<{ label: string; text?: string; result?: string; log?: RunLog }, 'start'>
 
 async function waitResult(eventId: string) {
-    for (let attempt = 0; attempt < 25; attempt++) {
+    // Slow LLM routers take 20-40s per decision node, so wait up to 2 minutes.
+    for (let attempt = 0; attempt < 120; attempt++) {
         const res = await fetch(`/api/run/${eventId}`)
 
         if (res.status !== 202) return res.json()

@@ -41,17 +41,20 @@ export async function decide(questions: string, input: string, mock: RegExp, api
         baseURL: process.env.OPENAI_BASE_URL,
         // Inngest owns retries; the SDK's own would multiply them. The timeout stops a hung call from stalling the run.
         maxRetries: 0,
-        timeout: 30_000,
+        timeout: 60_000,
     })
 
-    const res = await client.responses.create({
-        model: process.env.OPENAI_MODEL,
-        instructions: SYSTEM,
-        input: `Decision Question: ${questions}\n\nEnquiry:\n"""\n${input}\n"""`,
+    // Chat Completions, not Responses: OpenAI-compatible routers usually implement only /chat/completions.
+    const res = await client.chat.completions.create({
+        model: process.env.OPENAI_MODEL ?? '',
+        messages: [
+            {role: 'system', content: SYSTEM},
+            {role: 'user', content: `Decision Question: ${questions}\n\nEnquiry:\n"""\n${input}\n"""`},
+        ],
         temperature: 0.1
     })
 
-    const text = res.output_text
+    const text = res.choices[0]?.message?.content ?? ''
     const decisions =
         /DECISION:\s*(YES|NO)/i.exec(text)?.[1]?.toUpperCase()
     const reason = /REASON:\s*(.+)/i.exec(text)?.[1]?.trim()

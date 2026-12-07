@@ -100,8 +100,7 @@ function App() {
                         nodeTypes={nodeTypes}
                         edgeTypes={edgeTypes}
                         defaultEdgeOptions={{type: 'decision'}}
-                        fitView
-                    >
+                        fitView>
                         <Background/>
                         <Controls/>
                         <Panel position="top-left" className="flex gap-2">
