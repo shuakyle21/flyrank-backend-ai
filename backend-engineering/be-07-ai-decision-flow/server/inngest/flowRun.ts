@@ -1,6 +1,6 @@
 import { NonRetriableError } from "inngest";
 import { inngest } from "./client.ts";
-import { decide, type Decisions} from "../agents/decisions.ts";
+import { decide, SDG_NODES, type Decisions} from "../agents/decisions.ts";
 import type { FlowGraph } from "../graph/types.ts";
 import {findStart, nextNode} from "../graph/walk.ts";
 import { saveResult } from '../runs/resultStore.ts';
@@ -9,13 +9,17 @@ import { getKey, deleteKey } from '../runs/keyStore.ts';
 const MAX_STEPS = 25
 const NO_KEYWORD_MATCH =  /(?!)/
 
+// shortcut: offline mock only knows the two SDG questions; edited questions always answer NO, upgrade by requiring an API key for custom questions.
+const mockFor = (question: string) =>
+    Object.values(SDG_NODES).find((n) => n.question === question)?.mock ?? NO_KEYWORD_MATCH
+
 type StepResult = Decisions & { nodeId: string }
 
 // Transient failures (5xx, 429, timeouts, unparseable output) throw normally so Inngest retries the step.
 // Other 4xx (bad key, bad request) can never succeed on retry, so fail fast.
 async function decideOrGiveUp(question: string, input: string, apiKey?: string) {
     try {
-        return await decide(question, input, NO_KEYWORD_MATCH, apiKey)
+        return await decide(question, input, mockFor(question), apiKey)
     } catch (err) {
         // Provider error text can echo the API key, so only a generic message leaves the server.
         console.error('LLM decision failed:', err)
