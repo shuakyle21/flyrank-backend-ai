@@ -1,0 +1,106 @@
+{
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "start",
+      "position": {
+        "x": 60,
+        "y": 90
+      },
+      "data": {
+        "label": "Enquiry"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "decision",
+      "position": {
+        "x": 60,
+        "y": 310
+      },
+      "data": {
+        "question": "Is this about an existing order, delivery, repair, or warranty?"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "action",
+      "position": {
+        "x": 60,
+        "y": 610
+      },
+      "data": {
+        "label": "Existing Customers"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "decision",
+      "position": {
+        "x": 400,
+        "y": 310
+      },
+      "data": {
+        "question": "Is this a NEW request for a custom interior or furniture project ?"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "action",
+      "position": {
+        "x": 340,
+        "y": 610
+      },
+      "data": {
+        "label": "Custom Project"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "action",
+      "position": {
+        "x": 560,
+        "y": 610
+      },
+      "data": {
+        "label": "General Enquiry"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "n1-n2",
+      "source": "n1",
+      "target": "n2",
+      "type": "smoothstep"
+    },
+    {
+      "id": "n2-n3",
+      "source": "n2",
+      "target": "n3",
+      "sourceHandle": "yes",
+      "type": "decision"
+    },
+    {
+      "id": "n2-n4",
+      "source": "n2",
+      "target": "n4",
+      "sourceHandle": "no",
+      "type": "decision"
+    },
+    {
+      "id": "n4-n5",
+      "source": "n4",
+      "target": "n5",
+      "sourceHandle": "yes",
+      "type": "decision"
+    },
+    {
+      "id": "n4-n6",
+      "source": "n4",
+      "target": "n6",
+      "sourceHandle": "no",
+      "type": "decision"
+    }
+  ]
+}
