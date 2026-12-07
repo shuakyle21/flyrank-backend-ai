@@ -61,8 +61,8 @@ export function StartNode({ id, data }: NodeProps<StartNodeType>) {
     }
 
     return (
-        <div className="w-64 rounded-md bg-primary p-3 text-sm font-medium text-primary-foreground shadow-sm">
-            {data.label}
+        <div className="w-64 border border-border bg-card p-3 text-sm text-card-foreground">
+            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase">{data.label}</p>
             <Textarea
                 value={data.text ?? ''}
                 maxLength={4000}
@@ -76,18 +76,17 @@ export function StartNode({ id, data }: NodeProps<StartNodeType>) {
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="OpenAI API key (optional)"
-                className="nodrag nowheel mt-2 w-full rounded-md border border-border bg-background px-2 py-1 text-foreground"
+                className="nodrag nowheel mt-2 w-full rounded-sm border border-input bg-background px-2 py-1 text-foreground"
             />
             <Button
                 size="sm"
-                variant="secondary"
-                className="nodrag mt-2"
+                className="nodrag mt-2 w-full"
                 onClick={runFlow}
                 isDisabled={running || !data.text?.trim()}
             >
                 {running ? 'Running...' : 'Run'}
             </Button>
-            {data.result && <p className="mt-2 text-xs font-normal">{data.result}</p>}
+            {data.result && <p className="mt-2 text-xs text-muted-foreground">{data.result}</p>}
             <Handle type="source" position={Position.Bottom}/>
         </div>
     )
