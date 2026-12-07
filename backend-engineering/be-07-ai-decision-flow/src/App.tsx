@@ -25,7 +25,7 @@ const initialNodes = [
     {id: 'n1', position: {x: 60, y: 90}, data: {label: 'Enquiry'}, type: 'start'},
     {
         id: 'n2',
-        position: {x: 60, y: 310},
+        position: {x: 60, y: 380},
         data: {
             question:
                 'Is this a NEW request for a custom interior or furniture project, such as a fit-out, bespoke pieces, or a space design? Answer NO for anything about an existing order, delivery, invoice, repair, or warranty.',
@@ -34,13 +34,13 @@ const initialNodes = [
     },
     {
         id: 'n3',
-        position: {x: 60, y: 670},
+        position: {x: 60, y: 820},
         data: {question: 'Does the project involve a healthcare, hospital, or aged care facility?'},
         type: 'decision',
     },
-    {id: 'n4', position: {x: 0, y: 930}, data: {label: 'Healthcare'}, type: 'action'},
-    {id: 'n5', position: {x: 190, y: 930}, data: {label: 'Custom Project'}, type: 'action'},
-    {id: 'n6', position: {x: 420, y: 670}, data: {label: 'Existing Customers'}, type: 'action'},
+    {id: 'n4', position: {x: 0, y: 1110}, data: {label: 'Healthcare'}, type: 'action'},
+    {id: 'n5', position: {x: 190, y: 1110}, data: {label: 'Custom Project'}, type: 'action'},
+    {id: 'n6', position: {x: 420, y: 820}, data: {label: 'Existing Customers'}, type: 'action'},
 ]
 const initialEdges = [
     {id: 'n1-n2', source: 'n1', target: 'n2', type: 'smoothstep'},
