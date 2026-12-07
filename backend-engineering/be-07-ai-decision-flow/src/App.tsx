@@ -11,7 +11,7 @@ import {
 } from '@xyflow/react'
 import {Button} from '@/components/ui/button';
 import '@xyflow/react/style.css'
-import {loadFlow, saveFlow} from "@/lib/flowStorage.ts";
+import {flushFlow, loadFlow, saveFlow} from "@/lib/flowStorage.ts";
 import {StartNode} from "@/components/flow/StartNode.tsx";
 import {applyRun, type RunLog} from "@/lib/runOverlay.ts";
 import {DecisionNode} from "@/components/flow/DecisionNode"
@@ -63,6 +63,14 @@ function App() {
     useEffect(() => {
         saveFlow({nodes, edges})
     }, [nodes, edges])
+
+    useEffect(() => {
+        window.addEventListener('pagehide', flushFlow)
+        return () => {
+            window.removeEventListener('pagehide', flushFlow)
+            flushFlow()
+        }
+    }, [])
 
     const onConnect = useCallback(
         (params: Connection) => setEdges((eds) => addEdge(params, eds)),

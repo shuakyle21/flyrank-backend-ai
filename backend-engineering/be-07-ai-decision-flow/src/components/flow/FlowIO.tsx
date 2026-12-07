@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import type { FlowSnapshot } from '@/lib/flowStorage.ts'
+import { withoutRunResults, type FlowSnapshot } from '@/lib/flowStorage.ts'
 
 type FlowIOProps = FlowSnapshot & { onImport: (flow: FlowSnapshot) => void }
 
@@ -9,9 +9,7 @@ export function FlowIO({ nodes, edges, onImport }: FlowIOProps) {
     const [error, setError] = useState('')
 
     function exportFlow() {
-        // Run results are not part of the flow, so leave them out of the file
-        const cleanNodes = nodes.map((n) => ({ ...n, data: { ...n.data, result: undefined, log: undefined } }))
-        const blob = new Blob([JSON.stringify({ nodes: cleanNodes, edges }, null, 2)], { type: 'application/json' })
+        const blob = new Blob([JSON.stringify({ nodes: withoutRunResults(nodes), edges }, null, 2)], { type: 'application/json' })
         const url = URL.createObjectURL(blob)
         const link = document.createElement('a')
         link.href = url
