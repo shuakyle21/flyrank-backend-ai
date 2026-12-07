@@ -2,23 +2,18 @@ type LogStep = { nodeId: string; decision: 'YES' | 'NO'; reason: string }
 
 export function ExecutionLog({steps, outcome, error}: { steps: LogStep[]; outcome: string; error?: string }) {
     return (
-        <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-card p-4 text-sm">
-            <h2 className="font-heading text-lg font-semibold">Execution log</h2>
-            <ol className="mt-3 space-y-3">
-                {steps.map((step, i) => (
-                    <li key={i} className="rounded-md border border-border p-2">
-              <span className={step.decision === 'YES' ? 'font-semibold text-yes' :
-                  'font-semibold text-no'}>
-                {step.decision}
-              </span>
-                        <span className="ml-2 text-muted-foreground">node {step.nodeId}</span>
-                        <p className="mt-1">{step.reason}</p>
-                    </li>
-                ))}
-            </ol>
+        <section className="h-48 shrink-0 overflow-y-auto border-t border-zinc-700 bg-zinc-950 p-3 font-mono text-xs text-zinc-200">
+            <p className="text-zinc-500">$ execution log</p>
+            {steps.map((step, i) => (
+                <p key={i} className="mt-1">
+                    <span className="text-zinc-500">[{i + 1}]</span>{' '}
+                    <span className={step.decision === 'YES' ? 'text-green-400' : 'text-red-400'}>{step.decision}</span>{' '}
+                    <span className="text-zinc-500">node={step.nodeId}</span> {step.reason}
+                </p>
+            ))}
             {error
-                ? <p className="mt-4 font-medium text-destructive">Failed: {error}</p>
-                : <p className="mt-4 font-medium">Outcome: {outcome}</p>}
-        </aside>
+                ? <p className="mt-2 text-red-400">ERROR {error}</p>
+                : <p className="mt-2 text-green-400">OUTCOME {outcome}</p>}
+        </section>
     )
 }

@@ -89,7 +89,7 @@ function App() {
             <h1 className="font-heading p-4 text-2xl font-semibold text-foreground">
                 AI Decision Flow
             </h1>
-            <div className="flex min-h-0 flex-1">
+            <div className="flex min-h-0 flex-1 flex-col">
                 <div className="flex-1">
                     <ReactFlow
                         nodes={shown.nodes}
