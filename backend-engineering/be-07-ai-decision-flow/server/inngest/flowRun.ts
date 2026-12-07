@@ -11,6 +11,20 @@ const NO_KEYWORD_MATCH =  /(?!)/
 
 type StepResult = Decisions & { nodeId: string }
 
+// Transient failures (5xx, 429, timeouts, unparseable output) throw normally so Inngest retries the step.
+// Other 4xx (bad key, bad request) can never succeed on retry, so fail fast.
+async function decideOrGiveUp(question: string, input: string, apiKey?: string) {
+    try {
+        return await decide(question, input, NO_KEYWORD_MATCH, apiKey)
+    } catch (err) {
+        const status = (err as { status?: number }).status
+        if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) {
+            throw new NonRetriableError(err instanceof Error ? err.message : String(err))
+        }
+        throw err
+    }
+}
+
 export const flowRun = inngest.createFunction(
     {
         id: 'flow-run',
@@ -43,7 +57,7 @@ export const flowRun = inngest.createFunction(
                 let answer: 'YES' | 'NO' | undefined
 
                 if (current.type === 'decision') {
-                    const result = await step.run(`decide-${i}-${current.id}`, () => decide(current.data.question ?? '', input, NO_KEYWORD_MATCH, apiKey))
+                    const result = await step.run(`decide-${i}-${current.id}`, () => decideOrGiveUp(current.data.question ?? '', input, apiKey))
                     steps.push({ ...result, nodeId: current.id })
                     answer = result.decision
                 }

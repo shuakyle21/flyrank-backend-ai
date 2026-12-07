@@ -38,7 +38,10 @@ export async function decide(questions: string, input: string, mock: RegExp, api
 
     const client = new OpenAI({
         apiKey,
-        baseURL: process.env.OPENAI_BASE_URL
+        baseURL: process.env.OPENAI_BASE_URL,
+        // Inngest owns retries; the SDK's own would multiply them. The timeout stops a hung call from stalling the run.
+        maxRetries: 0,
+        timeout: 30_000,
     })
 
     const res = await client.responses.create({
