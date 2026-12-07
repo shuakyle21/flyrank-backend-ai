@@ -1,0 +1,29 @@
+name: deploy-flow-sync
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - backend-engineering/be-07-ai-decision-flow/**
+      - .github/workflows/deploy-flow.yml
+
+defaults:
+  run:
+    working-directory: backend-engineering/be-07-ai-decision-flow
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: backend-engineering/be-07-ai-decision-flow/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
